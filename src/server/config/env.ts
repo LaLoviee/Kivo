@@ -1,10 +1,17 @@
 import dotenv from 'dotenv';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+const candidateEnvs = [
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '../../../.env'),
+  path.resolve(__dirname, '../../../../.env'),
+];
+const envPath = candidateEnvs.find((p) => fs.existsSync(p));
+dotenv.config(envPath ? { path: envPath } : undefined);
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),

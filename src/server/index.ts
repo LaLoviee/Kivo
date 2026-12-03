@@ -2,6 +2,8 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import fs from 'node:fs';
+import path from 'node:path';
 import { env } from './config/env.js';
 import { authRouter } from './routes/auth.routes.js';
 import { interviewRouter } from './routes/interview.routes.js';
@@ -10,10 +12,13 @@ import { errorHandler } from './utils/errors.js';
 
 const app = express();
 
-// Trust proxy agar req.ip akurat di belakang reverse proxy (Render/Railway/Fly)
 app.set('trust proxy', 1);
 
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  }),
+);
 app.use(
   cors({
     origin: env.CLIENT_ORIGIN,
@@ -26,7 +31,7 @@ app.use(cookieParser(env.COOKIE_SECRET));
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     ok: true,
-    service: 'kivo-server',
+    service: 'kivo',
     llmProvider: env.LLM_PROVIDER,
     mockElevenLabs: env.MOCK_ELEVENLABS,
     timestamp: new Date().toISOString(),
@@ -37,7 +42,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/sessions', sessionRouter);
 app.use('/api/interview', interviewRouter);
 
-app.use((_req, res) => {
+app.use('/api', (_req, res) => {
   res.status(404).json({
     error: {
       code: 'NOT_FOUND',
@@ -46,8 +51,16 @@ app.use((_req, res) => {
   });
 });
 
+const clientDistDir = path.resolve(process.cwd(), 'dist/client');
+if (fs.existsSync(path.join(clientDistDir, 'index.html'))) {
+  app.use(express.static(clientDistDir));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(clientDistDir, 'index.html'));
+  });
+}
+
 app.use(errorHandler);
 
 app.listen(env.PORT, () => {
-  console.log(`🚀 Kivo server berjalan di http://localhost:${env.PORT}`);
+  console.log(`Kivo berjalan di http://localhost:${env.PORT}`);
 });

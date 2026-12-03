@@ -1,9 +1,9 @@
-import { supabase } from '../src/config/supabase.js';
+import { supabase } from '../src/server/config/supabase.js';
 import {
   generateInviteCode,
   hashInviteCode,
   normalizeInviteCode,
-} from '../src/services/cryptoService.js';
+} from '../src/server/services/cryptoService.js';
 
 function getArg(name: string, fallback: string): string {
   const prefix = `--${name}=`;

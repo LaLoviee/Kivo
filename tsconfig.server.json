@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "outDir": "dist",
+    "outDir": "dist/server",
     "rootDir": ".",
     "strict": true,
     "esModuleInterop": true,
@@ -13,6 +13,6 @@
     "isolatedModules": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts"],
+  "include": ["src/server/**/*.ts", "scripts/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
