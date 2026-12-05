@@ -1,9 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { BrandMark } from './BrandMark';
+import {
+  PixelCloseIcon,
+  PixelMenuIcon,
+  PixelMoonIcon,
+  PixelSunIcon,
+} from './PixelIcons';
 
 interface AppHeaderProps {
   variant?: 'landing' | 'app';
@@ -55,11 +60,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     : [];
 
   return (
-    <header className="w-full studio-card border-x-0 border-t-0 sticky top-0 z-30">
+    <header className="w-full studio-header sticky top-0 z-30">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <Link
           to="/"
-          className="min-h-[44px] inline-flex items-center rounded-lg px-1"
+          className="min-h-[44px] inline-flex items-center pr-2"
           aria-label="Beranda Kivo"
         >
           <BrandMark />
@@ -74,7 +79,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <a
               key={item.href}
               href={item.href}
-              className="min-h-[44px] px-3 inline-flex items-center rounded-lg studio-muted hover:text-[var(--text-primary)] font-medium transition-colors duration-150"
+              className="min-h-[44px] px-3.5 inline-flex items-center studio-muted hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] font-display font-bold transition-colors duration-100"
             >
               {item.label}
             </a>
@@ -87,10 +92,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 key={item.to}
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 inline-flex items-center rounded-lg font-semibold transition-colors duration-150 ${
+                className={`min-h-[44px] px-4 inline-flex items-center font-display font-bold text-sm ${
                   active
-                    ? 'studio-btn-secondary font-bold underline decoration-2 underline-offset-4'
-                    : 'studio-muted hover:text-[var(--text-primary)]'
+                    ? 'studio-btn-active'
+                    : 'studio-muted hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-100'
                 }`}
               >
                 {item.label}
@@ -103,12 +108,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
             title={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
-            className="min-h-[44px] min-w-[44px] ml-1 inline-flex items-center justify-center rounded-lg studio-btn-secondary transition-colors duration-150"
+            className="min-h-[44px] min-w-[44px] ml-1 inline-flex items-center justify-center studio-btn-secondary"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4" aria-hidden="true" />
+              <PixelSunIcon className="w-4 h-4" />
             ) : (
-              <Moon className="w-4 h-4" aria-hidden="true" />
+              <PixelMoonIcon className="w-4 h-4" />
             )}
           </button>
 
@@ -116,7 +121,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <button
               type="button"
               onClick={onFocusInviteInput}
-              className="ml-1 min-h-[44px] px-4 rounded-lg studio-btn-volt text-sm font-bold transition-colors duration-150"
+              className="ml-1 min-h-[44px] px-4 studio-btn-volt font-display text-sm font-bold"
             >
               Masukkan Kode
             </button>
@@ -129,12 +134,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg studio-btn-secondary"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center studio-btn-secondary"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4" aria-hidden="true" />
+              <PixelSunIcon className="w-4 h-4" />
             ) : (
-              <Moon className="w-4 h-4" aria-hidden="true" />
+              <PixelMoonIcon className="w-4 h-4" />
             )}
           </button>
 
@@ -145,12 +150,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-lg studio-btn-secondary text-xs font-semibold"
+            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 studio-btn-secondary font-display text-xs font-bold"
           >
             {menuOpen ? (
-              <X className="w-4 h-4" aria-hidden="true" />
+              <PixelCloseIcon className="w-4 h-4" />
             ) : (
-              <Menu className="w-4 h-4" aria-hidden="true" />
+              <PixelMenuIcon className="w-4 h-4" />
             )}
             <span>Menu</span>
           </button>
@@ -161,14 +166,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <nav
           id="mobile-nav-drawer"
           aria-label="Navigasi seluler"
-          className="md:hidden border-t border-[var(--border-divider)] studio-card px-4 py-3 space-y-2"
+          className="md:hidden border-t-2 border-[var(--border-ink)] bg-[var(--bg-card)] px-4 py-3 space-y-2"
         >
           {landingAnchors.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
-              className="min-h-[44px] px-3 flex items-center rounded-lg text-sm font-medium"
+              className="min-h-[44px] px-3.5 flex items-center font-display text-sm font-bold hover:bg-[var(--bg-elevated)]"
             >
               {item.label}
             </a>
@@ -182,8 +187,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className={`min-h-[44px] px-3 flex items-center rounded-lg text-sm font-semibold ${
-                  active ? 'studio-btn-secondary underline decoration-2 underline-offset-4' : ''
+                className={`min-h-[44px] px-3.5 flex items-center font-display text-sm font-bold ${
+                  active ? 'studio-btn-active' : 'hover:bg-[var(--bg-elevated)]'
                 }`}
               >
                 {item.label}
@@ -198,7 +203,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 setMenuOpen(false);
                 onFocusInviteInput();
               }}
-              className="w-full min-h-[44px] px-4 rounded-lg studio-btn-volt text-sm font-bold"
+              className="w-full min-h-[44px] px-4 studio-btn-volt font-display text-sm font-bold"
             >
               Masukkan Kode
             </button>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ShieldCheck, X } from 'lucide-react';
 import { api, ApiError } from '../../api/client';
+import { PixelCheckIcon, PixelCloseIcon, PixelShieldIcon } from './PixelIcons';
 
 interface ConsentModalProps {
   isOpen: boolean;
@@ -104,12 +104,15 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-lg rounded-t-xl sm:rounded-xl studio-card overflow-hidden max-h-[90dvh] flex flex-col"
+        className="w-full max-w-lg studio-card overflow-hidden max-h-[90dvh] flex flex-col"
       >
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 studio-panel border-x-0 border-t-0">
+        <div className="brick-stud-bar" aria-hidden="true" />
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-[var(--bg-elevated)] border-b-2 border-[var(--border-ink)]">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 studio-accent-text" aria-hidden="true" />
-            <h2 id="consent-title" className="text-base font-bold">
+            <span className="w-9 h-9 studio-badge-volt inline-flex items-center justify-center">
+              <PixelShieldIcon className="w-5 h-5" />
+            </span>
+            <h2 id="consent-title" className="font-display text-lg font-bold">
               Persetujuan data
             </h2>
           </div>
@@ -117,31 +120,43 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg studio-btn-secondary"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center studio-btn-secondary"
               aria-label="Tutup dialog persetujuan"
             >
-              <X className="w-5 h-5" aria-hidden="true" />
+              <PixelCloseIcon className="w-4 h-4" />
             </button>
           )}
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto text-sm">
           <p className="text-xs sm:text-sm studio-muted leading-relaxed">
-            File CV, detail jobdesk, dan transkrip diproses untuk pertanyaan serta Scorecard. Data terenkripsi dan dihapus otomatis setelah 30 hari.
+            File CV, detail jobdesk, dan transkrip diproses untuk menyusun pertanyaan dan Scorecard. Data terenkripsi dan dihapus otomatis setelah 30 hari.
           </p>
 
           <div className="space-y-3">
             <label
               htmlFor="consent-data"
-              className="flex items-start gap-3 p-3.5 min-h-[44px] rounded-lg studio-elevated"
+              className="flex items-start gap-3 p-4 min-h-[44px] studio-elevated"
             >
-              <input
-                id="consent-data"
-                type="checkbox"
-                checked={dataProcessing}
-                onChange={(e) => setDataProcessing(e.target.checked)}
-                className="mt-0.5 h-5 w-5 rounded shrink-0"
-              />
+              <span className="relative mt-0.5 shrink-0">
+                <input
+                  id="consent-data"
+                  type="checkbox"
+                  checked={dataProcessing}
+                  onChange={(e) => setDataProcessing(e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`w-5 h-5 inline-flex items-center justify-center border-2 border-[var(--border-pop)] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--text-primary)] ${
+                    dataProcessing
+                      ? 'bg-[var(--accent-volt)] text-[var(--accent-volt-ink)]'
+                      : 'bg-[var(--bg-card)] text-transparent'
+                  }`}
+                >
+                  <PixelCheckIcon className="w-3.5 h-3.5" />
+                </span>
+              </span>
               <span className="text-xs sm:text-sm leading-snug">
                 <strong>Wajib:</strong> Setuju pemrosesan CV/JD dan transkrip wawancara.
               </span>
@@ -149,15 +164,27 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
 
             <label
               htmlFor="consent-audio"
-              className="flex items-start gap-3 p-3.5 min-h-[44px] rounded-lg studio-elevated"
+              className="flex items-start gap-3 p-4 min-h-[44px] studio-elevated"
             >
-              <input
-                id="consent-audio"
-                type="checkbox"
-                checked={audioRecording}
-                onChange={(e) => setAudioRecording(e.target.checked)}
-                className="mt-0.5 h-5 w-5 rounded shrink-0"
-              />
+              <span className="relative mt-0.5 shrink-0">
+                <input
+                  id="consent-audio"
+                  type="checkbox"
+                  checked={audioRecording}
+                  onChange={(e) => setAudioRecording(e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`w-5 h-5 inline-flex items-center justify-center border-2 border-[var(--border-pop)] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--text-primary)] ${
+                    audioRecording
+                      ? 'bg-[var(--accent-volt)] text-[var(--accent-volt-ink)]'
+                      : 'bg-[var(--bg-card)] text-transparent'
+                  }`}
+                >
+                  <PixelCheckIcon className="w-3.5 h-3.5" />
+                </span>
+              </span>
               <span className="text-xs sm:text-sm leading-snug">
                 <strong>Opsional:</strong> Izinkan perekaman suara untuk mode mikrofon.
               </span>
@@ -167,7 +194,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-lg studio-alert-error text-xs font-medium"
+              className="p-3.5 studio-alert-error text-xs font-semibold"
             >
               {error}
             </div>
@@ -176,7 +203,7 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-lg studio-btn-volt disabled:opacity-60 font-bold text-sm"
+            className="w-full min-h-[48px] px-5 py-3 studio-btn-volt disabled:opacity-60 font-display font-bold text-sm"
           >
             {submitting ? 'Menyimpan...' : 'Setuju & Lanjutkan'}
           </button>

@@ -1,15 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertCircle,
-  CheckCircle2,
-  History,
-  Loader2,
-  RotateCcw,
-  Shield,
-  TrendingUp,
-} from 'lucide-react';
-import {
   api,
   ApiError,
   type InterviewTurnRecord,
@@ -18,7 +9,23 @@ import {
   type TurnFeedbackRecord,
 } from '../api/client';
 import { AppHeader } from '../components/common/AppHeader';
+import {
+  PixelAlertIcon,
+  PixelCheckIcon,
+  PixelHistoryIcon,
+  PixelLoaderIcon,
+  PixelRotateIcon,
+  PixelShieldIcon,
+  PixelTrendIcon,
+} from '../components/common/PixelIcons';
 import { useAuth } from '../context/AuthContext';
+
+function getScoreVerdict(score: number): string {
+  if (score >= 85) return 'Sangat baik';
+  if (score >= 70) return 'Baik';
+  if (score >= 55) return 'Cukup';
+  return 'Perlu latihan';
+}
 
 export const ScorecardPage: React.FC = () => {
   const { id: sessionId = '' } = useParams<{ id: string }>();
@@ -83,7 +90,7 @@ export const ScorecardPage: React.FC = () => {
       <div className="min-h-screen flex flex-col studio-canvas">
         <AppHeader variant="app" />
         <div className="flex-1 flex flex-col items-center justify-center gap-3 studio-muted text-sm p-6">
-          <Loader2 className="w-6 h-6 animate-spin studio-accent-text" aria-hidden="true" />
+          <PixelLoaderIcon className="w-6 h-6 studio-accent-text" />
           <span>Menyusun dan memuat Scorecard hasil latihan...</span>
         </div>
       </div>
@@ -95,11 +102,11 @@ export const ScorecardPage: React.FC = () => {
       <div className="min-h-screen flex flex-col studio-canvas">
         <AppHeader variant="app" />
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4">
-          <AlertCircle className="w-10 h-10" aria-hidden="true" />
-          <p className="font-semibold">{error ?? 'Scorecard tidak tersedia.'}</p>
+          <PixelAlertIcon className="w-10 h-10 studio-coral-text" />
+          <p className="font-bold">{error ?? 'Scorecard tidak tersedia.'}</p>
           <Link
             to="/mulai"
-            className="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-lg studio-btn-volt text-sm font-bold"
+            className="min-h-[48px] inline-flex items-center px-5 py-2.5 studio-btn-volt font-display text-sm font-bold"
           >
             Mulai sesi baru
           </Link>
@@ -109,6 +116,7 @@ export const ScorecardPage: React.FC = () => {
   }
 
   const overall = Math.round(Number(scorecard.overall_score));
+  const verdict = getScoreVerdict(overall);
   const feedbackByTurnId = new Map(turnFeedback.map((fb) => [fb.turn_id, fb]));
 
   const qaItems: Array<{
@@ -187,190 +195,204 @@ export const ScorecardPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/riwayat"
-            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold studio-muted hover:text-[var(--text-primary)]"
+            className="min-h-[44px] inline-flex items-center gap-2 font-display text-sm font-bold studio-muted hover:text-[var(--text-primary)]"
           >
-            <History className="w-4 h-4" aria-hidden="true" />
+            <PixelHistoryIcon className="w-4 h-4" />
             Kembali ke riwayat
           </Link>
 
           <Link
             to="/mulai"
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg studio-btn-volt text-sm font-bold"
+            className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 studio-btn-volt font-display text-sm font-bold"
           >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <PixelRotateIcon className="w-4 h-4" />
             Latihan lagi
           </Link>
         </div>
 
-        {/* Hero Score + Weighted Breakdown (Hierarchical, non-uniform R-14) */}
-        <section className="studio-card rounded-xl p-5 sm:p-7 space-y-6">
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            <div className="w-24 h-24 rounded-xl studio-btn-volt flex flex-col items-center justify-center shrink-0">
-              <span className="font-mono text-3xl font-extrabold tabular-nums">
-                {overall}
-              </span>
-              <span className="text-xs font-bold opacity-85">/ 100</span>
-            </div>
+        {/* Arcade Pixel Brick Scoreboard */}
+        <section className="studio-card overflow-hidden">
+          <div className="brick-stud-bar" aria-hidden="true" />
+          <div className="p-5 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row items-center gap-6">
+              <div className="w-28 h-28 studio-badge-volt flex flex-col items-center justify-center shrink-0">
+                <span className="font-mono text-3xl font-bold tabular-nums leading-none">
+                  {overall}
+                </span>
+                <span className="font-mono text-[11px] font-bold mt-1.5">/ 100</span>
+              </div>
 
-            <div className="flex-1 text-center sm:text-left space-y-2 min-w-0">
-              <h1 className="fluid-page-title font-bold">
-                Scorecard: {session.role_title}
-              </h1>
-              <p className="text-sm studio-muted leading-relaxed">
-                {scorecard.summary}
-              </p>
-              {scorecard.confidence_note && (
-                <p className="text-xs studio-panel rounded-md px-3 py-1.5 inline-block">
-                  {scorecard.confidence_note}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="border-t border-[var(--border-divider)] pt-5 divide-y divide-[var(--border-divider)]">
-            {dimensions.map((dim) => {
-              const val = dim.score !== null ? Math.round(Number(dim.score)) : null;
-              return (
-                <div
-                  key={dim.title}
-                  className="py-3 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center"
-                >
-                  <div className="sm:col-span-4">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm">{dim.title}</span>
-                      {dim.weight !== null && (
-                        <span className="text-xs font-mono studio-muted tabular-nums">
-                          ({Math.round(dim.weight * 100)}%)
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs studio-muted">{dim.subtitle}</p>
-                  </div>
-
-                  <div className="sm:col-span-6">
-                    <div className="h-2 w-full rounded-md studio-track overflow-hidden">
-                      <div
-                        className="h-full studio-track-fill"
-                        style={{ width: `${val ?? 0}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="sm:col-span-2 sm:text-right font-mono text-base font-bold tabular-nums">
-                    {val !== null ? `${val}/100` : '-'}
-                  </div>
+              <div className="flex-1 text-center sm:text-left space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                  <span className="px-3 py-1 studio-badge-coral font-display text-xs font-bold">
+                    {verdict}
+                  </span>
+                  <span className="px-3 py-1 studio-panel text-xs font-bold">
+                    {session.interview_type.replace('_', ' ')}
+                  </span>
                 </div>
-              );
-            })}
+                <h1 className="fluid-page-title font-bold">
+                  Scorecard: {session.role_title}
+                </h1>
+                <p className="text-sm studio-muted leading-relaxed">
+                  {scorecard.summary}
+                </p>
+                {scorecard.confidence_note && (
+                  <p className="text-xs font-semibold studio-panel px-3.5 py-2 inline-block">
+                    {scorecard.confidence_note}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t-2 border-[var(--border-divider)] pt-5 divide-y-2 divide-[var(--border-divider)]">
+              {dimensions.map((dim) => {
+                const val = dim.score !== null ? Math.round(Number(dim.score)) : null;
+                return (
+                  <div
+                    key={dim.title}
+                    className="py-3.5 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 items-center"
+                  >
+                    <div className="sm:col-span-4">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display font-bold text-sm">{dim.title}</span>
+                        {dim.weight !== null && (
+                          <span className="text-xs font-mono font-bold studio-muted tabular-nums">
+                            ({Math.round(dim.weight * 100)}%)
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs studio-muted">{dim.subtitle}</p>
+                    </div>
+
+                    <div className="sm:col-span-6">
+                      <div className="h-4 w-full studio-track overflow-hidden">
+                        <div
+                          className="h-full studio-track-fill"
+                          style={{ width: `${val ?? 0}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="sm:col-span-2 sm:text-right font-mono text-sm font-bold tabular-nums">
+                      {val !== null ? `${val}/100` : '-'}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         {/* Strengths & Improvements */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="studio-card rounded-xl p-5 space-y-3">
-            <h2 className="flex items-center gap-2 font-bold studio-accent-text text-sm">
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-              Kekuatan utama
-            </h2>
-            {(scorecard.strengths ?? []).length === 0 ? (
-              <p className="text-xs studio-muted">Tidak ada catatan kekuatan pada sesi ini.</p>
-            ) : (
-              <ul className="space-y-3">
-                {(scorecard.strengths ?? []).map((s, idx) => (
-                  <li key={idx} className="text-sm space-y-1">
-                    <p className="font-semibold">{s.point}</p>
-                    {s.evidence_quote && (
-                      <p className="text-xs studio-muted italic border-l-2 border-[var(--border-divider)] pl-3">
-                        &ldquo;{s.evidence_quote}&rdquo;
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="studio-surface p-5 sm:p-6 space-y-4">
+              <h2 className="flex items-center gap-2 font-display font-bold studio-accent-text text-base">
+                <PixelCheckIcon className="w-5 h-5" />
+                Kekuatan utama
+              </h2>
+              {(scorecard.strengths ?? []).length === 0 ? (
+                <p className="text-xs studio-muted">Tidak ada catatan kekuatan pada sesi ini.</p>
+              ) : (
+                <ul className="space-y-3.5">
+                  {(scorecard.strengths ?? []).map((s, idx) => (
+                    <li key={idx} className="text-sm space-y-2">
+                      <p className="font-bold">{s.point}</p>
+                      {s.evidence_quote && (
+                        <p className="text-xs studio-muted italic studio-panel px-3.5 py-2.5">
+                          &ldquo;{s.evidence_quote}&rdquo;
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
           </div>
 
-          <div className="studio-card rounded-xl p-5 space-y-3">
-            <h2 className="flex items-center gap-2 font-bold text-sm">
-              <TrendingUp className="w-4 h-4 studio-accent-text" aria-hidden="true" />
-              Prioritas perbaikan
-            </h2>
-            {(scorecard.improvements ?? []).length === 0 ? (
-              <p className="text-xs studio-muted">Tidak ada catatan perbaikan pada sesi ini.</p>
-            ) : (
-              <ul className="space-y-3">
-                {(scorecard.improvements ?? []).map((imp, idx) => (
-                  <li key={idx} className="text-sm space-y-1">
-                    <p className="font-semibold">{imp.point}</p>
-                    {imp.evidence_quote && (
-                      <p className="text-xs studio-muted italic border-l-2 border-[var(--border-divider)] pl-3">
-                        &ldquo;{imp.evidence_quote}&rdquo;
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="studio-surface p-5 sm:p-6 space-y-4">
+              <h2 className="flex items-center gap-2 font-display font-bold studio-coral-text text-base">
+                <PixelTrendIcon className="w-5 h-5" />
+                Prioritas perbaikan
+              </h2>
+              {(scorecard.improvements ?? []).length === 0 ? (
+                <p className="text-xs studio-muted">Tidak ada catatan perbaikan pada sesi ini.</p>
+              ) : (
+                <ul className="space-y-3.5">
+                  {(scorecard.improvements ?? []).map((imp, idx) => (
+                    <li key={idx} className="text-sm space-y-2">
+                      <p className="font-bold">{imp.point}</p>
+                      {imp.evidence_quote && (
+                        <p className="text-xs studio-muted italic studio-panel px-3.5 py-2.5">
+                          &ldquo;{imp.evidence_quote}&rdquo;
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
           </div>
         </section>
 
         {/* Per-question Breakdown */}
-        <section className="space-y-3.5">
+        <section className="space-y-4">
           <h2 className="font-display text-lg font-bold">
             Rincian per pertanyaan
           </h2>
 
           {qaItems.length === 0 ? (
-            <div className="studio-card rounded-xl p-5 text-sm studio-muted">
+            <div className="studio-surface p-5 text-sm studio-muted">
               Belum ada jawaban kandidat yang terekam pada sesi ini.
             </div>
           ) : (
             qaItems.map((item, idx) => (
-              <div key={item.answer.id} className="studio-card rounded-xl p-5 space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] pb-2.5">
-                  <span className="text-xs font-bold studio-accent-text">
-                    Pertanyaan {idx + 1}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    {item.feedback?.content_score !== null &&
-                      item.feedback?.content_score !== undefined && (
-                        <span className="px-2.5 py-0.5 rounded-md studio-panel font-mono font-bold tabular-nums">
-                          Isi {Math.round(Number(item.feedback.content_score))}
+              <div key={item.answer.id} className="studio-surface p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-divider)] pb-3">
+                    <span className="px-3 py-1 studio-badge-coral font-display text-xs font-bold">
+                      Pertanyaan {idx + 1}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {item.feedback?.content_score !== null &&
+                        item.feedback?.content_score !== undefined && (
+                          <span className="px-3 py-1 studio-badge-volt font-display font-bold tabular-nums">
+                            Isi{' '}
+                            <span className="font-mono">
+                              {Math.round(Number(item.feedback.content_score))}
+                            </span>
+                          </span>
+                        )}
+                      {item.feedback?.metrics?.wpm && (
+                        <span className="px-3 py-1 studio-panel font-mono font-bold tabular-nums">
+                          {item.feedback.metrics.wpm} WPM
                         </span>
                       )}
-                    {item.feedback?.metrics?.wpm && (
-                      <span className="px-2.5 py-0.5 rounded-md studio-panel font-mono tabular-nums">
-                        {item.feedback.metrics.wpm} WPM
-                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-sm sm:text-base font-bold">{item.question}</p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 studio-panel space-y-1.5">
+                      <p className="font-display text-xs font-bold studio-muted">
+                        Jawabanmu ({item.answer.input_type === 'voice' ? 'Suara' : 'Teks'})
+                      </p>
+                      <p className="text-sm leading-relaxed">{item.answer.text}</p>
+                    </div>
+
+                    {item.feedback && (
+                      <div className="p-4 studio-stage space-y-1.5">
+                        <p className="font-display text-xs font-bold studio-accent-text">
+                          Saran jawaban
+                        </p>
+                        <p className="text-sm leading-relaxed">
+                          {item.feedback.improved_answer}
+                        </p>
+                      </div>
                     )}
                   </div>
-                </div>
 
-                <p className="text-sm font-semibold">{item.question}</p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  <div className="p-3.5 rounded-lg studio-panel space-y-1">
-                    <p className="text-xs font-semibold studio-muted">
-                      Jawabanmu ({item.answer.input_type === 'voice' ? 'Suara' : 'Teks'})
-                    </p>
-                    <p className="text-sm leading-relaxed">{item.answer.text}</p>
-                  </div>
-
-                  {item.feedback && (
-                    <div className="p-3.5 rounded-lg studio-panel space-y-1">
-                      <p className="text-xs font-semibold studio-accent-text">
-                        Saran jawaban
-                      </p>
-                      <p className="text-sm leading-relaxed">
-                        {item.feedback.improved_answer}
-                      </p>
-                    </div>
+                  {item.feedback?.feedback && (
+                    <p className="text-xs sm:text-sm studio-muted font-medium">{item.feedback.feedback}</p>
                   )}
-                </div>
-
-                {item.feedback?.feedback && (
-                  <p className="text-xs sm:text-sm studio-muted">{item.feedback.feedback}</p>
-                )}
               </div>
             ))
           )}
@@ -379,17 +401,17 @@ export const ScorecardPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <Link
             to="/riwayat"
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg studio-btn-secondary text-sm font-semibold"
+            className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 studio-btn-secondary font-display text-sm font-bold"
           >
-            <History className="w-4 h-4" aria-hidden="true" />
+            <PixelHistoryIcon className="w-4 h-4" />
             Lihat riwayat
           </Link>
           <Link
             to="/privasi"
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg studio-alert-error text-sm font-semibold"
+            className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 studio-btn-coral font-display text-sm font-bold"
           >
-            <Shield className="w-4 h-4" aria-hidden="true" />
-            Kelola & hapus data
+            <PixelShieldIcon className="w-4 h-4" />
+            Kelola &amp; hapus data
           </Link>
         </div>
       </main>

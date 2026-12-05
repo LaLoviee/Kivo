@@ -1,62 +1,104 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Pixelify Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "Silkscreen", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --bg-canvas: #0d0f12;
-  --bg-card: #151920;
-  --bg-elevated: #1d232d;
-  --border-divider: #2a313d;
-  --border-control: #6e7889;
-  --text-primary: #f3f4f6;
-  --text-secondary: #a9b2c0;
+  --bg-canvas: #111319;
+  --bg-card: #1b1f29;
+  --bg-elevated: #252b38;
+  --bg-stage: #151822;
+
+  --stud-hi: rgba(255, 255, 255, 0.07);
+  --stud-lo: rgba(0, 0, 0, 0.38);
+
+  --border-ink: #4a546b;
+  --border-pop: #090b0f;
+  --border-divider: #2e3546;
+  --shadow-ink: #07080c;
+
+  --bevel-light: rgba(255, 255, 255, 0.14);
+  --bevel-dark: rgba(0, 0, 0, 0.45);
+
+  --text-primary: #f4f6fa;
+  --text-secondary: #b2bac9;
   --text-accent: #c4f82a;
+  --text-coral: #ff8f8d;
+
   --accent-volt: #c4f82a;
-  --accent-volt-hover: #b3e819;
-  --accent-volt-ink: #0d0f12;
-  --accent-volt-border: #c4f82a;
-  --track-bg: #2a313d;
+  --accent-volt-hover: #b4ea18;
+  --accent-volt-ink: #14161d;
+
+  --accent-coral: #ff5e5b;
+  --accent-coral-hover: #ee4c49;
+  --accent-coral-ink: #14161d;
+
+  --track-bg: #1e2431;
   --track-fill: #c4f82a;
-  --alert-error-bg: #3b0a16;
-  --alert-error-border: #fb7185;
+
+  --alert-error-bg: #3d141c;
+  --alert-error-border: #ff5e5b;
   --alert-error-text: #ffe4e6;
-  --alert-success-bg: #092e20;
+
+  --alert-success-bg: #0e3223;
   --alert-success-border: #34d399;
   --alert-success-text: #d1fae5;
-  --alert-warn-bg: #332006;
+
+  --alert-warn-bg: #382609;
   --alert-warn-border: #fbbf24;
   --alert-warn-text: #fef3c7;
+
   color-scheme: dark;
 }
 
 html.light {
-  --bg-canvas: #f6f5f1;
+  --bg-canvas: #f3ede0;
   --bg-card: #ffffff;
-  --bg-elevated: #eceae3;
-  --border-divider: #d6d2c7;
-  --border-control: #747d8c;
-  --text-primary: #111418;
-  --text-secondary: #47505e;
-  --text-accent: #3b5b0b;
+  --bg-elevated: #e5dec9;
+  --bg-stage: #ebe4d2;
+
+  --stud-hi: rgba(255, 255, 255, 0.65);
+  --stud-lo: rgba(20, 22, 29, 0.14);
+
+  --border-ink: #14161d;
+  --border-pop: #14161d;
+  --border-divider: #cfc6b0;
+  --shadow-ink: #14161d;
+
+  --bevel-light: rgba(255, 255, 255, 0.65);
+  --bevel-dark: rgba(20, 22, 29, 0.18);
+
+  --text-primary: #14161d;
+  --text-secondary: #474e5e;
+  --text-accent: #2e5500;
+  --text-coral: #ad1f1c;
+
   --accent-volt: #c4f82a;
-  --accent-volt-hover: #b3e819;
-  --accent-volt-ink: #0d0f12;
-  --accent-volt-border: #3b5b0b;
-  --track-bg: #d6d2c7;
-  --track-fill: #3b5b0b;
-  --alert-error-bg: #fef2f2;
-  --alert-error-border: #b91c1c;
-  --alert-error-text: #991b1b;
-  --alert-success-bg: #ecfdf5;
-  --alert-success-border: #047857;
+  --accent-volt-hover: #b4ea18;
+  --accent-volt-ink: #14161d;
+
+  --accent-coral: #ff5e5b;
+  --accent-coral-hover: #ee4c49;
+  --accent-coral-ink: #14161d;
+
+  --track-bg: #dfd7c2;
+  --track-fill: #c4f82a;
+
+  --alert-error-bg: #ffe4e4;
+  --alert-error-border: #14161d;
+  --alert-error-text: #8c1614;
+
+  --alert-success-bg: #dffae7;
+  --alert-success-border: #14161d;
   --alert-success-text: #065f46;
-  --alert-warn-bg: #fffbeb;
-  --alert-warn-border: #b45309;
+
+  --alert-warn-bg: #fff2cc;
+  --alert-warn-border: #14161d;
   --alert-warn-text: #78350f;
+
   color-scheme: light;
 }
 
@@ -72,6 +114,12 @@ html.light {
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.92;
   }
 
   a[href],
@@ -94,12 +142,12 @@ html.light {
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-volt);
+    outline: 3px solid var(--accent-volt);
     outline-offset: 2px;
   }
 
   html.light :focus-visible {
-    outline: 2px solid #111418;
+    outline: 3px solid #14161d;
     outline-offset: 2px;
   }
 }
@@ -112,8 +160,10 @@ html.light {
   padding: 0.75rem 1rem;
   background-color: var(--accent-volt);
   color: var(--accent-volt-ink);
+  border: 2px solid var(--border-pop);
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+  font-family: var(--font-display);
   font-weight: 700;
-  border-radius: 0.5rem;
 }
 
 .skip-link:focus {
@@ -127,23 +177,21 @@ html.light {
 
 .fluid-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4.4vw + 0.75rem, 3.65rem);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.1rem, 4.3vw + 0.75rem, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
 }
 
 .fluid-section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.5vw + 0.75rem, 2.35rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2.2rem);
+  line-height: 1.1;
 }
 
 .fluid-page-title {
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2vw + 0.75rem, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 
 .studio-canvas {
@@ -151,19 +199,92 @@ html.light {
   color: var(--text-primary);
 }
 
+/* Primary Focal Brick Cards (with elevated step shadow & top stud rail) */
 .studio-card {
+  position: relative;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-divider);
+  border: 3px solid var(--border-ink);
+  box-shadow:
+    inset 3px 3px 0px var(--bevel-light),
+    inset -3px -3px 0px var(--bevel-dark),
+    5px 5px 0px var(--shadow-ink);
+}
+
+/* Supporting Grounded Brick Surfaces (flat on baseplate, no floating drop shadow) */
+.studio-surface {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark);
+}
+
+.studio-card-sm {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark),
+    3px 3px 0px var(--shadow-ink);
+}
+
+/* Top LEGO Stud Strip for primary focal brick containers */
+.brick-stud-bar {
+  height: 10px;
+  width: 100%;
+  background-color: var(--bg-elevated);
+  border-bottom: 2px solid var(--border-ink);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 8px,
+    var(--border-ink) 8px,
+    var(--border-ink) 20px,
+    transparent 20px,
+    transparent 28px
+  );
+  background-position: 4px 0;
+}
+
+.studio-header {
+  background-color: var(--bg-card);
+  border-bottom: 3px solid var(--border-ink);
+  box-shadow: 0 4px 0px var(--shadow-ink);
+}
+
+.studio-footer {
+  background-color: var(--bg-card);
+  border-top: 3px solid var(--border-ink);
+}
+
+/* 2D Pixel LEGO Baseplate Stage (scoped specifically to Mascot & Interview stage) */
+.studio-stage {
+  background-color: var(--bg-stage);
+  background-image:
+    linear-gradient(135deg, var(--stud-hi) 3px, transparent 3px),
+    linear-gradient(315deg, var(--stud-lo) 3px, transparent 3px),
+    linear-gradient(to right, var(--stud-lo) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stud-lo) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 6px 6px, 8px 8px, 0 0, 0 0;
+  border: 2px solid var(--border-ink);
+  box-shadow: inset 3px 3px 0px var(--bevel-dark);
 }
 
 .studio-elevated {
   background-color: var(--bg-elevated);
-  border: 1px solid var(--border-control);
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-dark),
+    inset -2px -2px 0px var(--bevel-light);
 }
 
 .studio-panel {
   background-color: var(--bg-elevated);
-  border: 1px solid var(--border-divider);
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark);
 }
 
 .studio-muted {
@@ -174,97 +295,257 @@ html.light {
   color: var(--text-accent);
 }
 
+.studio-coral-text {
+  color: var(--text-coral);
+}
+
+/* Tactile Snap LEGO Brick Buttons (stepped pixel bevel + corner accent) */
 .studio-btn-volt {
   background-color: var(--accent-volt);
   color: var(--accent-volt-ink);
-  border: 1px solid var(--accent-volt-border);
+  border: 2px solid var(--border-pop);
+  box-shadow:
+    inset 3px 3px 0px rgba(255, 255, 255, 0.55),
+    inset -3px -3px 0px rgba(0, 0, 0, 0.24),
+    4px 4px 0px var(--shadow-ink);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms linear;
 }
 
 .studio-btn-volt:hover:not(:disabled) {
   background-color: var(--accent-volt-hover);
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 3px 3px 0px rgba(255, 255, 255, 0.55),
+    inset -3px -3px 0px rgba(0, 0, 0, 0.24),
+    5px 5px 0px var(--shadow-ink);
 }
 
 .studio-btn-volt:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translate(3px, 3px);
+  box-shadow:
+    inset 2px 2px 0px rgba(0, 0, 0, 0.24),
+    1px 1px 0px var(--shadow-ink);
+}
+
+.studio-btn-coral {
+  background-color: var(--accent-coral);
+  color: var(--accent-coral-ink);
+  border: 2px solid var(--border-pop);
+  box-shadow:
+    inset 3px 3px 0px rgba(255, 255, 255, 0.45),
+    inset -3px -3px 0px rgba(0, 0, 0, 0.25),
+    4px 4px 0px var(--shadow-ink);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms linear;
+}
+
+.studio-btn-coral:hover:not(:disabled) {
+  background-color: var(--accent-coral-hover);
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 3px 3px 0px rgba(255, 255, 255, 0.45),
+    inset -3px -3px 0px rgba(0, 0, 0, 0.25),
+    5px 5px 0px var(--shadow-ink);
+}
+
+.studio-btn-coral:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow:
+    inset 2px 2px 0px rgba(0, 0, 0, 0.25),
+    1px 1px 0px var(--shadow-ink);
 }
 
 .studio-btn-secondary {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
-  border: 1px solid var(--border-control);
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark),
+    3px 3px 0px var(--shadow-ink);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms linear;
 }
 
 .studio-btn-secondary:hover:not(:disabled) {
-  border-color: var(--text-primary);
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark),
+    4px 4px 0px var(--shadow-ink);
 }
 
 .studio-btn-secondary:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-dark),
+    1px 1px 0px var(--shadow-ink);
 }
 
+.studio-btn-active {
+  background-color: var(--accent-volt);
+  color: var(--accent-volt-ink);
+  border: 2px solid var(--border-pop);
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.55),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.22),
+    2px 2px 0px var(--shadow-ink);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+
+.studio-btn-active:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--shadow-ink);
+}
+
+.studio-link-card {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark),
+    3px 3px 0px var(--shadow-ink);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+}
+
+.studio-link-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 2px 2px 0px var(--bevel-light),
+    inset -2px -2px 0px var(--bevel-dark),
+    4px 4px 0px var(--shadow-ink);
+}
+
+.studio-link-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow-ink);
+}
+
+/* Pixel Brick Badges & Segmented Meters */
+.studio-badge-volt {
+  background-color: var(--accent-volt);
+  color: var(--accent-volt-ink);
+  border: 2px solid var(--border-pop);
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.5),
+    2px 2px 0px var(--shadow-ink);
+}
+
+.studio-badge-coral {
+  background-color: var(--accent-coral);
+  color: var(--accent-coral-ink);
+  border: 2px solid var(--border-pop);
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.4),
+    2px 2px 0px var(--shadow-ink);
+}
+
+/* Segmented LEGO Brick Progress Bar */
 .studio-track {
   background-color: var(--track-bg);
+  border: 2px solid var(--border-ink);
+  box-shadow: inset 2px 2px 0px var(--bevel-dark);
 }
 
 .studio-track-fill {
   background-color: var(--track-fill);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--track-fill) 0px,
+    var(--track-fill) 12px,
+    var(--border-pop) 12px,
+    var(--border-pop) 14px
+  );
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 
+/* Alerts */
 .studio-alert-error {
   background-color: var(--alert-error-bg);
-  border: 1px solid var(--alert-error-border);
+  border: 2px solid var(--alert-error-border);
   color: var(--alert-error-text);
+  box-shadow: 3px 3px 0px var(--shadow-ink);
 }
 
 .studio-alert-success {
   background-color: var(--alert-success-bg);
-  border: 1px solid var(--alert-success-border);
+  border: 2px solid var(--alert-success-border);
   color: var(--alert-success-text);
+  box-shadow: 3px 3px 0px var(--shadow-ink);
 }
 
 .studio-alert-warn {
   background-color: var(--alert-warn-bg);
-  border: 1px solid var(--alert-warn-border);
+  border: 2px solid var(--alert-warn-border);
   color: var(--alert-warn-text);
 }
 
+/* Stepped 2D Pixel Animations */
 @keyframes kivo-wave-once {
   0%, 100% {
-    transform: rotate(0deg);
+    transform: translateY(0px);
   }
-  30% {
-    transform: rotate(-18deg);
+  25% {
+    transform: translateY(-2px);
   }
-  65% {
-    transform: rotate(8deg);
+  50% {
+    transform: translateY(0px);
+  }
+  75% {
+    transform: translateY(-2px);
   }
 }
 
 @keyframes kivo-nod-once {
   0%, 100% {
-    transform: rotate(0deg) translateY(0px);
+    transform: translateY(0px);
   }
   50% {
-    transform: rotate(1.5deg) translateY(2px);
+    transform: translateY(1px);
+  }
+}
+
+@keyframes kivo-wave-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .animate-kivo-wave {
-    transform-box: fill-box;
-    transform-origin: 85% 80%;
-    animation: kivo-wave-once 0.9s ease-in-out 2;
+    animation: kivo-wave-once 0.7s steps(2) 2;
   }
 
   .animate-kivo-nod {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    animation: kivo-nod-once 0.8s ease-in-out 1;
+    animation: kivo-nod-once 0.6s steps(2) 1;
+  }
+
+  .animate-kivo-bar {
+    transform-origin: bottom;
+    animation: kivo-wave-bar 0.45s steps(3) infinite;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .animate-kivo-bar,
+  .animate-kivo-wave,
+  .animate-kivo-nod {
+    animation: none !important;
+  }
+
+  .studio-btn-volt:hover:not(:disabled),
+  .studio-btn-volt:active:not(:disabled),
+  .studio-btn-coral:hover:not(:disabled),
+  .studio-btn-coral:active:not(:disabled),
+  .studio-btn-secondary:hover:not(:disabled),
+  .studio-btn-secondary:active:not(:disabled),
+  .studio-link-card:hover,
+  .studio-link-card:active {
+    transform: none;
   }
 }

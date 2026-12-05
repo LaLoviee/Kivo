@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <style>
+    .frame { fill: #FFFFFF; }
+    .stud { fill: #C4F82A; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #1B1F29; }
+    }
+  </style>
+  <!-- Pixel shadow -->
+  <rect x="2" y="3" width="13" height="13" fill="#14161D" />
+  <!-- Brick outline -->
+  <rect x="1" y="2" width="13" height="12" fill="#14161D" />
+  <!-- LEGO top studs -->
+  <rect x="3" y="1" width="3" height="2" fill="#14161D" />
+  <rect x="9" y="1" width="3" height="2" fill="#14161D" />
+  <rect class="stud" x="4" y="1" width="1" height="1" />
+  <rect class="stud" x="10" y="1" width="1" height="1" />
+  <!-- Brick face -->
+  <rect class="frame" x="2" y="3" width="11" height="10" />
+  <!-- Pixel Mic -->
+  <rect x="6" y="4" width="3" height="5" fill="#C4F82A" />
+  <rect x="7" y="5" width="1" height="1" fill="#14161D" />
+  <rect x="7" y="7" width="1" height="1" fill="#14161D" />
+  <rect x="4" y="7" width="1" height="2" fill="#FF5E5B" />
+  <rect x="10" y="7" width="1" height="2" fill="#FF5E5B" />
+  <rect x="5" y="9" width="5" height="1" fill="#FF5E5B" />
+  <rect x="7" y="10" width="1" height="2" fill="#14161D" />
+  <rect x="5" y="11" width="5" height="1" fill="#14161D" />
+</svg>

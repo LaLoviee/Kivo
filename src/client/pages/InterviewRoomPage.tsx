@@ -1,25 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  Check,
-  Clock,
-  Eye,
-  EyeOff,
-  Flag,
-  Hand,
-  Loader2,
-  MessageSquare,
-  Mic,
-  Moon,
-  Pause,
-  Play,
-  Send,
-  Sun,
-  Volume2,
-} from 'lucide-react';
 import { api, ApiError, type SessionDetailResponse } from '../api/client';
+import { AudioWaveVisualizer } from '../components/common/AudioWaveVisualizer';
 import { BrandMark } from '../components/common/BrandMark';
+import {
+  PixelAlertIcon,
+  PixelCheckIcon,
+  PixelClockIcon,
+  PixelEyeIcon,
+  PixelEyeOffIcon,
+  PixelFlagIcon,
+  PixelHandIcon,
+  PixelLoaderIcon,
+  PixelMessageIcon,
+  PixelMicIcon,
+  PixelMoonIcon,
+  PixelPauseIcon,
+  PixelPlayIcon,
+  PixelSendIcon,
+  PixelSunIcon,
+  PixelVolumeIcon,
+} from '../components/common/PixelIcons';
 import { MascotAnimal } from '../components/mascot/MascotAnimal';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -117,7 +118,7 @@ export const InterviewRoomPage: React.FC = () => {
   if (authLoading || loadingMeta) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center studio-canvas gap-3 studio-muted text-sm p-6">
-        <Loader2 className="w-6 h-6 animate-spin studio-accent-text" aria-hidden="true" />
+        <PixelLoaderIcon className="w-6 h-6 studio-accent-text" />
         <span>Menyiapkan ruang wawancara dan pertanyaan pertama...</span>
       </div>
     );
@@ -126,12 +127,12 @@ export const InterviewRoomPage: React.FC = () => {
   if (metaError || !sessionMeta) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center studio-canvas p-6 text-center space-y-4">
-        <AlertCircle className="w-10 h-10" aria-hidden="true" />
-        <p className="font-semibold">{metaError ?? 'Sesi tidak ditemukan.'}</p>
+        <PixelAlertIcon className="w-10 h-10 studio-coral-text" />
+        <p className="font-bold">{metaError ?? 'Sesi tidak ditemukan.'}</p>
         <button
           type="button"
           onClick={() => navigate('/mulai')}
-          className="min-h-[44px] px-5 py-2.5 rounded-lg studio-btn-volt text-sm font-bold"
+          className="min-h-[44px] px-5 py-2.5 studio-btn-volt font-display text-sm font-bold"
         >
           Kembali ke setup
         </button>
@@ -153,17 +154,24 @@ export const InterviewRoomPage: React.FC = () => {
   const stateLabel = (() => {
     switch (interview.turnState) {
       case 'AI_SPEAKING':
-        return 'Status: Kivo berbicara';
+        return 'Kivo berbicara';
       case 'USER_LISTENING':
-        return 'Status: Giliran Anda menjawab';
+        return 'Giliran Anda menjawab';
       case 'PROCESSING':
-        return interview.isFinishing ? 'Status: Menyusun Scorecard' : 'Status: Memproses jawaban';
+        return interview.isFinishing ? 'Menyusun Scorecard' : 'Memproses jawaban';
       case 'ENDED':
-        return 'Status: Sesi selesai';
+        return 'Sesi selesai';
       default:
-        return 'Status: Memulai sesi';
+        return 'Memulai sesi';
     }
   })();
+
+  const stageWaveMode: 'ai' | 'user' | 'idle' =
+    interview.isSpeaking
+      ? 'ai'
+      : interview.turnState === 'USER_LISTENING' && interview.inputMode === 'voice'
+        ? 'user'
+        : 'idle';
 
   return (
     <div className="min-h-[100dvh] flex flex-col studio-canvas overflow-x-hidden">
@@ -171,27 +179,27 @@ export const InterviewRoomPage: React.FC = () => {
         Lewati ke ruang wawancara
       </a>
 
-      <header className="studio-card border-x-0 border-t-0 sticky top-0 z-20">
+      <header className="studio-header sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className="hidden sm:block shrink-0">
               <BrandMark />
             </div>
-            <span className="hidden sm:inline studio-muted" aria-hidden="true">
+            <span className="hidden sm:inline studio-muted font-bold" aria-hidden="true">
               /
             </span>
-            <h1 className="text-sm sm:text-base font-semibold truncate min-w-0">
+            <h1 className="font-display text-sm sm:text-base font-bold truncate min-w-0">
               {sessionMeta.role_title}
             </h1>
           </div>
 
           <nav aria-label="Kontrol ruang wawancara" className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md studio-panel text-xs font-mono font-medium tabular-nums">
-              <Clock className="w-3.5 h-3.5 studio-muted" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 studio-panel text-xs font-mono font-bold tabular-nums">
+              <PixelClockIcon className="w-3.5 h-3.5 studio-muted" />
               {formatElapsed(elapsedSec)}
             </span>
 
-            <span className="px-2.5 py-1 rounded-md studio-btn-volt text-xs font-mono font-bold tabular-nums">
+            <span className="px-3 py-1.5 studio-badge-volt text-xs font-mono font-bold tabular-nums">
               {interview.currentQuestion}/{interview.totalQuestions}
             </span>
 
@@ -199,12 +207,12 @@ export const InterviewRoomPage: React.FC = () => {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg studio-btn-secondary"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center studio-btn-secondary"
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4" aria-hidden="true" />
+                <PixelSunIcon className="w-4 h-4" />
               ) : (
-                <Moon className="w-4 h-4" aria-hidden="true" />
+                <PixelMoonIcon className="w-4 h-4" />
               )}
             </button>
 
@@ -213,12 +221,12 @@ export const InterviewRoomPage: React.FC = () => {
               onClick={() => setShowSubtitle((v) => !v)}
               aria-label={showSubtitle ? 'Sembunyikan subtitle' : 'Tampilkan subtitle'}
               title={showSubtitle ? 'Sembunyikan subtitle' : 'Tampilkan subtitle'}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg studio-btn-secondary"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center studio-btn-secondary"
             >
               {showSubtitle ? (
-                <EyeOff className="w-4 h-4" aria-hidden="true" />
+                <PixelEyeOffIcon className="w-4 h-4" />
               ) : (
-                <Eye className="w-4 h-4" aria-hidden="true" />
+                <PixelEyeIcon className="w-4 h-4" />
               )}
             </button>
 
@@ -228,9 +236,9 @@ export const InterviewRoomPage: React.FC = () => {
                 disabled={interview.isFinishing}
                 onClick={() => void interview.finishEarly()}
                 aria-label="Akhiri sesi dan buat Scorecard"
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg studio-alert-error text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 studio-btn-coral font-display text-xs font-bold disabled:opacity-50"
               >
-                <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                <PixelFlagIcon className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Akhiri</span>
               </button>
             )}
@@ -238,8 +246,8 @@ export const InterviewRoomPage: React.FC = () => {
         </div>
 
         {interview.usingBrowserFallback && (
-          <div className="studio-alert-warn border-x-0 border-b-0 px-4 py-1.5 text-center text-xs flex items-center justify-center gap-1.5">
-            <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+          <div className="studio-alert-warn border-t-2 border-[var(--border-ink)] px-4 py-1.5 text-center text-xs font-semibold flex items-center justify-center gap-1.5">
+            <PixelVolumeIcon className="w-3.5 h-3.5" />
             Suara cadangan browser aktif untuk sesi ini.
           </div>
         )}
@@ -249,49 +257,64 @@ export const InterviewRoomPage: React.FC = () => {
         id="main-content"
         className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5"
       >
-        {/* Mascot Stage */}
-        <section className="lg:col-span-5 flex flex-col justify-between studio-card rounded-xl p-4 sm:p-6 min-w-0">
-          <div className="flex items-center justify-between">
-            <span
-              role="status"
-              aria-live="polite"
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-semibold ${
-                interview.turnState === 'USER_LISTENING'
-                  ? 'studio-btn-volt'
-                  : 'studio-panel'
-              }`}
-            >
-              {stateLabel}
-            </span>
-          </div>
+        {/* Pixel Mascot & Lip-Sync Baseplate Stage */}
+        <section className="lg:col-span-5 flex flex-col studio-card overflow-hidden min-w-0">
+          <div className="brick-stud-bar" aria-hidden="true" />
+          <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                role="status"
+                aria-live="polite"
+                className={`inline-flex items-center gap-2 px-3 py-1 font-display text-xs font-bold ${
+                  interview.turnState === 'USER_LISTENING'
+                    ? 'studio-badge-volt'
+                    : interview.turnState === 'AI_SPEAKING'
+                      ? 'studio-badge-coral'
+                      : 'studio-panel'
+                }`}
+              >
+                {stateLabel}
+              </span>
+              <span className="font-mono text-xs font-bold studio-muted">
+                {sessionMeta.language === 'id' ? 'ID' : 'EN'}
+              </span>
+            </div>
 
-          <div className="my-2 sm:my-4 flex flex-col items-center">
-            <MascotAnimal
-              expression={interview.mascotExpression}
-              mouthShape={interview.mouthShape}
-              isSpeaking={interview.isSpeaking}
-              className="w-36 h-40 sm:w-48 sm:h-52 lg:w-56 lg:h-64"
-            />
-          </div>
+            <div className="studio-stage p-4 flex flex-col items-center gap-3">
+              <MascotAnimal
+                expression={interview.mascotExpression}
+                mouthShape={interview.mouthShape}
+                isSpeaking={interview.isSpeaking}
+                className="w-40 h-44 sm:w-48 sm:h-52 lg:w-56 lg:h-60"
+              />
 
-          <div className="w-full">
-            {showSubtitle && latestAiTurn ? (
-              <div className="p-3.5 sm:p-4 rounded-lg studio-panel text-sm leading-relaxed">
-                {latestAiTurn.text}
-              </div>
-            ) : (
-              <div className="p-3 rounded-lg studio-panel studio-muted text-xs text-center">
-                Subtitle disembunyikan
-              </div>
-            )}
+              <AudioWaveVisualizer
+                mode={stageWaveMode}
+                level={interview.recorder.micLevel}
+                className="w-full max-w-[240px]"
+              />
+            </div>
+
+            <div className="w-full">
+              {showSubtitle && latestAiTurn ? (
+                <div className="p-3.5 sm:p-4 studio-panel text-sm font-medium leading-relaxed">
+                  {latestAiTurn.text}
+                </div>
+              ) : (
+                <div className="p-3 studio-panel studio-muted text-xs font-semibold text-center">
+                  Subtitle disembunyikan
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
         {/* Transcript & Controls */}
-        <section className="lg:col-span-7 flex flex-col studio-card rounded-xl overflow-hidden min-h-80 lg:max-h-[78dvh] min-w-0">
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+        <section className="lg:col-span-7 flex flex-col studio-card overflow-hidden min-h-80 lg:max-h-[78dvh] min-w-0">
+          <div className="brick-stud-bar" aria-hidden="true" />
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
             {interview.turns.length === 0 ? (
-              <p className="text-sm studio-muted">
+              <p className="text-sm studio-muted font-medium">
                 Menunggu pewawancara memulai percakapan...
               </p>
             ) : (
@@ -303,13 +326,13 @@ export const InterviewRoomPage: React.FC = () => {
                   }`}
                 >
                   <div
-                    className={`max-w-[88%] sm:max-w-[82%] rounded-xl px-4 py-2.5 text-sm leading-relaxed break-words ${
+                    className={`max-w-[88%] sm:max-w-[82%] px-4 py-3 text-sm leading-relaxed break-words ${
                       turn.speaker === 'user'
-                        ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] font-medium'
+                        ? 'studio-badge-volt font-semibold'
                         : 'studio-panel'
                     }`}
                   >
-                    <p className="text-xs font-bold opacity-75 mb-0.5">
+                    <p className="font-display text-xs font-bold opacity-80 mb-0.5">
                       {turn.speaker === 'user' ? 'Kamu' : 'Kivo'}
                     </p>
                     <p>{turn.text}</p>
@@ -325,7 +348,7 @@ export const InterviewRoomPage: React.FC = () => {
             interview.recorder.recorderError) && (
             <div
               role="alert"
-              className="px-4 py-2.5 studio-alert-error border-x-0 border-b-0 text-xs font-medium"
+              className="mx-4 mb-2 px-4 py-2.5 studio-alert-error text-xs font-semibold"
             >
               {interview.error ||
                 interview.speech.speechError ||
@@ -334,23 +357,23 @@ export const InterviewRoomPage: React.FC = () => {
           )}
 
           {/* Thumb-Zone Controls */}
-          <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[var(--border-divider)] studio-card border-x-0 border-b-0 space-y-3">
+          <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] space-y-3">
             {interview.turnState === 'AI_SPEAKING' && (
               <div className="flex items-center justify-end">
                 <button
                   type="button"
                   onClick={() => void interview.interruptAi()}
-                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg studio-btn-secondary text-xs sm:text-sm font-semibold"
+                  className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 studio-btn-secondary font-display text-xs sm:text-sm font-bold"
                 >
-                  <Hand className="w-4 h-4 studio-accent-text" aria-hidden="true" />
-                  Interupsi & jawab
+                  <PixelHandIcon className="w-4 h-4 studio-accent-text" />
+                  Interupsi &amp; jawab
                 </button>
               </div>
             )}
 
             {interview.turnState === 'PROCESSING' && (
-              <div className="min-h-[44px] flex items-center justify-center gap-2 text-sm studio-muted font-medium">
-                <Loader2 className="w-4 h-4 animate-spin studio-accent-text" aria-hidden="true" />
+              <div className="min-h-[48px] flex items-center justify-center gap-2 text-sm studio-muted font-bold">
+                <PixelLoaderIcon className="w-4 h-4 studio-accent-text" />
                 <span>
                   {interview.isFinishing ? 'Menyusun Scorecard...' : 'Memproses jawaban...'}
                 </span>
@@ -361,24 +384,25 @@ export const InterviewRoomPage: React.FC = () => {
               <>
                 {interview.inputMode === 'voice' ? (
                   <div className="space-y-3">
-                    <div className="p-3.5 rounded-lg studio-panel space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-semibold studio-accent-text">
-                          <Mic className="w-4 h-4" aria-hidden="true" />
+                    <div className="p-3.5 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-display font-bold studio-accent-text">
+                          <PixelMicIcon className="w-4 h-4" />
                           {interview.speech.isHoldPaused
                             ? 'Deteksi jeda ditahan'
                             : 'Mendengarkan suara Anda'}
                         </span>
+                        <span className="font-mono text-xs font-bold studio-muted tabular-nums">
+                          {interview.recorder.micLevel}%
+                        </span>
                       </div>
 
-                      <div className="h-2 w-full rounded-md studio-track overflow-hidden">
-                        <div
-                          className="h-full studio-track-fill transition-[width] duration-75"
-                          style={{ width: `${interview.recorder.micLevel}%` }}
-                        />
-                      </div>
+                      <AudioWaveVisualizer
+                        mode={interview.speech.isHoldPaused ? 'idle' : 'user'}
+                        level={interview.recorder.micLevel}
+                      />
 
-                      <p className="text-sm min-h-7">
+                      <p className="text-sm min-h-7 font-medium">
                         {interview.speech.transcript || 'Mulai bicara sekarang...'}
                       </p>
                     </div>
@@ -387,9 +411,9 @@ export const InterviewRoomPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void interview.submitAnswer()}
-                        className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg studio-btn-volt text-sm font-bold"
+                        className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 studio-btn-volt font-display text-sm font-bold"
                       >
-                        <Check className="w-4 h-4" aria-hidden="true" />
+                        <PixelCheckIcon className="w-4 h-4" />
                         Selesai menjawab
                       </button>
 
@@ -400,20 +424,20 @@ export const InterviewRoomPage: React.FC = () => {
                           onClick={() =>
                             interview.speech.setHoldPaused(!interview.speech.isHoldPaused)
                           }
-                          className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors duration-150 ${
+                          className={`min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2 font-display text-xs font-bold ${
                             interview.speech.isHoldPaused
-                              ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
+                              ? 'studio-btn-coral'
                               : 'studio-btn-secondary'
                           }`}
                         >
                           {interview.speech.isHoldPaused ? (
                             <>
-                              <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                              <PixelPlayIcon className="w-3.5 h-3.5" />
                               Lanjutkan
                             </>
                           ) : (
                             <>
-                              <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                              <PixelPauseIcon className="w-3.5 h-3.5" />
                               Tahan jeda
                             </>
                           )}
@@ -422,9 +446,9 @@ export const InterviewRoomPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void interview.switchInputMode('text')}
-                          className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg studio-btn-secondary text-xs font-semibold"
+                          className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2 studio-btn-secondary font-display text-xs font-bold"
                         >
-                          <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+                          <PixelMessageIcon className="w-3.5 h-3.5" />
                           Mode teks
                         </button>
                       </div>
@@ -432,7 +456,7 @@ export const InterviewRoomPage: React.FC = () => {
                   </div>
                 ) : (
                   <form onSubmit={handleManualSubmit} className="space-y-3">
-                    <label htmlFor="manual-answer" className="block text-xs font-semibold studio-muted">
+                    <label htmlFor="manual-answer" className="block font-display text-xs font-bold studio-muted">
                       Jawaban teks
                     </label>
                     <textarea
@@ -441,20 +465,20 @@ export const InterviewRoomPage: React.FC = () => {
                       value={manualText}
                       onChange={(e) => setManualText(e.target.value)}
                       placeholder="Ketik jawabanmu..."
-                      className="w-full px-3.5 py-2.5 rounded-lg studio-elevated text-sm"
+                      className="w-full px-3.5 py-2.5 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] text-sm"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2.5">
                       {interview.speech.isSupported ? (
                         <button
                           type="button"
                           onClick={() => void interview.switchInputMode('voice')}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg studio-btn-secondary text-xs font-semibold"
+                          className="min-h-[48px] inline-flex items-center gap-1.5 px-4 py-2 studio-btn-secondary font-display text-xs font-bold"
                         >
-                          <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+                          <PixelMicIcon className="w-3.5 h-3.5" />
                           Mode suara
                         </button>
                       ) : (
-                        <span className="text-xs studio-muted">
+                        <span className="text-xs font-semibold studio-muted">
                           Speech API tidak didukung di browser ini.
                         </span>
                       )}
@@ -462,9 +486,9 @@ export const InterviewRoomPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={!manualText.trim()}
-                        className="min-h-[44px] ml-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-lg studio-btn-volt disabled:opacity-50 text-sm font-bold"
+                        className="min-h-[48px] ml-auto inline-flex items-center gap-2 px-5 py-2.5 studio-btn-volt disabled:opacity-50 font-display text-sm font-bold"
                       >
-                        <Send className="w-4 h-4" aria-hidden="true" />
+                        <PixelSendIcon className="w-4 h-4" />
                         Kirim Jawaban
                       </button>
                     </div>

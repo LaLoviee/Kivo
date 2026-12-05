@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Loader2, Trash2 } from 'lucide-react';
 import { api, ApiError, type SessionListItem } from '../api/client';
 import { AppHeader } from '../components/common/AppHeader';
+import {
+  PixelCheckIcon,
+  PixelLoaderIcon,
+  PixelTrashIcon,
+} from '../components/common/PixelIcons';
 import { useAuth } from '../context/AuthContext';
 
 export const PrivacyPage: React.FC = () => {
@@ -65,32 +69,32 @@ export const PrivacyPage: React.FC = () => {
 
       <AppHeader variant="app" />
 
-      <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-5">
-        <h1 className="fluid-page-title font-bold">Privasi & retensi data</h1>
+      <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+        <h1 className="fluid-page-title font-bold">Privasi &amp; retensi data</h1>
 
-        <section className="studio-card rounded-xl p-5">
-          <dl className="divide-y divide-[var(--border-divider)] text-xs sm:text-sm">
-            <div className="py-2.5 first:pt-0 flex flex-wrap justify-between gap-2">
-              <dt className="font-bold">Rekaman audio jawaban</dt>
-              <dd className="studio-muted">Dihapus otomatis setelah 30 hari.</dd>
-            </div>
-            <div className="py-2.5 flex flex-wrap justify-between gap-2">
-              <dt className="font-bold">File CV & detail jobdesk</dt>
-              <dd className="studio-muted">Disimpan terenkripsi, dihapus otomatis setelah 30 hari.</dd>
-            </div>
-            <div className="py-2.5 last:pb-0 flex flex-wrap justify-between gap-2">
-              <dt className="font-bold">Transkrip & Scorecard</dt>
-              <dd className="studio-muted">Disimpan 90 hari atau hapus manual di bawah.</dd>
-            </div>
-          </dl>
+        <section className="studio-surface p-5 sm:p-6">
+            <dl className="divide-y-2 divide-[var(--border-divider)] text-xs sm:text-sm">
+              <div className="py-3 first:pt-0 flex flex-wrap justify-between gap-2">
+                <dt className="font-display font-bold">Rekaman audio jawaban</dt>
+                <dd className="studio-muted font-medium">Dihapus otomatis setelah 30 hari.</dd>
+              </div>
+              <div className="py-3 flex flex-wrap justify-between gap-2">
+                <dt className="font-display font-bold">File CV &amp; detail jobdesk</dt>
+                <dd className="studio-muted font-medium">Disimpan terenkripsi, dihapus otomatis setelah 30 hari.</dd>
+              </div>
+              <div className="py-3 last:pb-0 flex flex-wrap justify-between gap-2">
+                <dt className="font-display font-bold">Transkrip &amp; Scorecard</dt>
+                <dd className="studio-muted font-medium">Disimpan 90 hari atau hapus manual di bawah.</dd>
+              </div>
+            </dl>
         </section>
 
         {message && (
           <div
             role="status"
-            className="p-3.5 rounded-lg studio-alert-success text-sm flex items-center gap-2"
+            className="p-3.5 studio-alert-success text-sm font-semibold flex items-center gap-2"
           >
-            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <PixelCheckIcon className="w-4 h-4" />
             <span>{message}</span>
           </div>
         )}
@@ -98,56 +102,59 @@ export const PrivacyPage: React.FC = () => {
         {error && (
           <div
             role="alert"
-            className="p-3.5 rounded-lg studio-alert-error text-sm"
+            className="p-3.5 studio-alert-error text-sm font-semibold"
           >
             {error}
           </div>
         )}
 
-        <section className="studio-card rounded-xl p-5 space-y-4">
-          <h2 className="font-bold text-sm">Hapus data sesi</h2>
+        <section className="studio-card overflow-hidden">
+          <div className="brick-stud-bar" aria-hidden="true" />
+          <div className="p-5 sm:p-6 space-y-4">
+            <h2 className="font-display font-bold text-base">Hapus data sesi</h2>
 
-          {loading ? (
-            <div className="py-8 flex flex-col items-center justify-center gap-2 studio-muted text-sm">
-              <Loader2 className="w-5 h-5 animate-spin studio-accent-text" aria-hidden="true" />
-              <span>Memuat daftar sesi tersimpan...</span>
-            </div>
-          ) : sessions.length === 0 ? (
-            <p className="text-sm studio-muted">
-              Tidak ada data sesi tersimpan. Sesi yang Anda mulai akan muncul di sini untuk dikelola.
-            </p>
-          ) : (
-            <div className="divide-y divide-[var(--border-divider)]">
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm truncate">{s.role_title}</p>
-                    <p className="text-xs studio-muted">
-                      {s.interview_type.replace('_', ' ')} ·{' '}
-                      {new Date(s.created_at).toLocaleDateString('id-ID')}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={deletingId === s.id}
-                    onClick={() => void handleDelete(s.id, s.role_title)}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-lg studio-alert-error text-xs font-semibold shrink-0 disabled:opacity-50"
+            {loading ? (
+              <div className="py-8 flex flex-col items-center justify-center gap-2 studio-muted text-sm">
+                <PixelLoaderIcon className="w-5 h-5 studio-accent-text" />
+                <span>Memuat daftar sesi tersimpan...</span>
+              </div>
+            ) : sessions.length === 0 ? (
+              <p className="text-sm studio-muted">
+                Tidak ada data sesi tersimpan. Sesi yang Anda mulai akan muncul di sini untuk dikelola.
+              </p>
+            ) : (
+              <div className="divide-y-2 divide-[var(--border-divider)]">
+                {sessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    {deletingId === s.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                    Hapus permanen
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-display font-bold text-sm truncate">{s.role_title}</p>
+                      <p className="text-xs studio-muted">
+                        {s.interview_type.replace('_', ' ')} ·{' '}
+                        {new Date(s.created_at).toLocaleDateString('id-ID')}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={deletingId === s.id}
+                      onClick={() => void handleDelete(s.id, s.role_title)}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 studio-btn-coral font-display text-xs font-bold shrink-0 disabled:opacity-50"
+                    >
+                      {deletingId === s.id ? (
+                        <PixelLoaderIcon className="w-3.5 h-3.5" />
+                      ) : (
+                        <PixelTrashIcon className="w-3.5 h-3.5" />
+                      )}
+                      Hapus permanen
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </main>
     </div>

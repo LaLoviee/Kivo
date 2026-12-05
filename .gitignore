@@ -2,3 +2,7 @@ node_modules/
 dist/
 .env
 *.tsbuildinfo
+
+anti-slop/
+DESIGN.md
+DESIGN.md

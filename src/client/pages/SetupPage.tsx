@@ -1,20 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  CheckCircle2,
-  FileText,
-  FileUp,
-  Loader2,
-  MessageSquare,
-  Mic,
-  MicOff,
-  PenLine,
-  Trash2,
-  Volume2,
-} from 'lucide-react';
 import { api, ApiError, type InterviewType } from '../api/client';
 import { AppHeader } from '../components/common/AppHeader';
+import { AudioWaveVisualizer } from '../components/common/AudioWaveVisualizer';
 import { ConsentModal } from '../components/common/ConsentModal';
+import {
+  PixelCheckIcon,
+  PixelFileIcon,
+  PixelLoaderIcon,
+  PixelMessageIcon,
+  PixelMicIcon,
+  PixelMicOffIcon,
+  PixelPenIcon,
+  PixelTrashIcon,
+  PixelUploadIcon,
+  PixelVolumeIcon,
+} from '../components/common/PixelIcons';
 import { MascotAnimal } from '../components/mascot/MascotAnimal';
 import { useAuth } from '../context/AuthContext';
 import { useLipSyncPlayer } from '../hooks/useLipSyncPlayer';
@@ -226,7 +227,7 @@ export const SetupPage: React.FC = () => {
     e.preventDefault();
     const cleanRole = roleTitle.trim();
     if (cleanRole.length < 2) {
-      setError('Masukkan posisi / jobdesk minimal 2 karakter.');
+      setError('Masukkan posisi atau jobdesk minimal 2 karakter.');
       return;
     }
 
@@ -266,7 +267,7 @@ export const SetupPage: React.FC = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 studio-canvas text-sm studio-muted">
-        <Loader2 className="w-5 h-5 animate-spin studio-accent-text" aria-hidden="true" />
+        <PixelLoaderIcon className="w-5 h-5 studio-accent-text" />
         <span>Memeriksa status akses studio...</span>
       </div>
     );
@@ -283,414 +284,408 @@ export const SetupPage: React.FC = () => {
 
       <AppHeader variant="app" />
 
-      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-5">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
         <h1 className="fluid-page-title font-bold">Setup wawancara</h1>
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-5 min-w-0">
-            {/* 1. Format */}
-            <section className="studio-card rounded-xl p-5 space-y-3.5">
-              <h2 className="text-sm font-bold">1. Format wawancara</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {INTERVIEW_TYPES.map((item) => {
-                  const active = interviewType === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setInterviewType(item.id)}
-                      className={`text-left p-3.5 min-h-[44px] rounded-lg transition-colors duration-150 ${
-                        active
-                          ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                          : 'studio-btn-secondary'
-                      }`}
-                    >
-                      <div className="font-bold text-sm">{item.title}</div>
-                      <p className={`text-xs mt-0.5 ${active ? 'opacity-85' : 'studio-muted'}`}>
-                        {item.desc}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* 2. Jobdesk & Pengaturan */}
-            <section className="studio-card rounded-xl p-5 space-y-4">
-              <h2 className="text-sm font-bold">2. Posisi / jobdesk & pengaturan</h2>
-
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  {ROLE_PRESETS.map((preset) => {
-                    const selected = activePreset === preset;
+            {/* Format */}
+            <section className="studio-surface p-5 sm:p-6 space-y-4">
+              <h2 className="font-display text-base font-bold">Format wawancara</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {INTERVIEW_TYPES.map((item) => {
+                    const active = interviewType === item.id;
                     return (
                       <button
-                        key={preset}
+                        key={item.id}
                         type="button"
-                        aria-pressed={selected}
-                        onClick={() => handleSelectPreset(preset)}
-                        className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors duration-150 ${
-                          selected
-                            ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                            : 'studio-btn-secondary'
+                        aria-pressed={active}
+                        onClick={() => setInterviewType(item.id)}
+                        className={`text-left p-4 min-h-[48px] ${
+                          active ? 'studio-btn-active' : 'studio-btn-secondary'
                         }`}
                       >
-                        {preset}
+                        <div className="font-display font-bold text-sm">{item.title}</div>
+                        <p className={`text-xs mt-0.5 ${active ? 'opacity-90 font-medium' : 'studio-muted'}`}>
+                          {item.desc}
+                        </p>
                       </button>
                     );
                   })}
-
-                  <button
-                    type="button"
-                    aria-pressed={isCustomRole || (roleTitle.trim().length > 0 && !activePreset)}
-                    onClick={handleSelectCustomRole}
-                    className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors duration-150 ${
-                      isCustomRole || (roleTitle.trim().length > 0 && !activePreset)
-                        ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                        : 'studio-btn-secondary'
-                    }`}
-                  >
-                    <PenLine className="w-3.5 h-3.5" aria-hidden="true" />
-                    Custom jobdesk
-                  </button>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="role-title"
-                    className="block text-xs font-semibold studio-muted mb-1.5"
-                  >
-                    Nama posisi / jobdesk
-                  </label>
-                  <input
-                    ref={roleInputRef}
-                    id="role-title"
-                    type="text"
-                    value={roleTitle}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setRoleTitle(val);
-                      setIsCustomRole(!ROLE_PRESETS.includes(val));
-                    }}
-                    maxLength={90}
-                    placeholder="Ketik jobdesk custom (mis. QA Engineer, HR Generalist)"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg studio-elevated text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                <div>
-                  <label
-                    htmlFor="exp-level"
-                    className="block text-xs font-semibold studio-muted mb-1.5"
-                  >
-                    Level
-                  </label>
-                  <select
-                    id="exp-level"
-                    value={expLevel}
-                    onChange={(e) => setExpLevel(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg studio-elevated text-sm"
-                  >
-                    {EXPERIENCE_LEVELS.map((lvl) => (
-                      <option key={lvl.id} value={lvl.id}>
-                        {lvl.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <fieldset>
-                  <legend className="block text-xs font-semibold studio-muted mb-1.5">
-                    Bahasa
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { id: 'id' as const, label: 'Indonesia' },
-                      { id: 'en' as const, label: 'English' },
-                    ].map((lang) => (
-                      <button
-                        key={lang.id}
-                        type="button"
-                        aria-pressed={language === lang.id}
-                        onClick={() => setLanguage(lang.id)}
-                        className={`min-h-[44px] px-2 rounded-lg text-xs font-bold transition-colors duration-150 ${
-                          language === lang.id
-                            ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                            : 'studio-btn-secondary'
-                        }`}
-                      >
-                        {lang.label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend className="block text-xs font-semibold studio-muted mb-1.5">
-                    Durasi
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { id: 'short' as const, label: '4 soal' },
-                      { id: 'standard' as const, label: '6 soal' },
-                    ].map((len) => (
-                      <button
-                        key={len.id}
-                        type="button"
-                        aria-pressed={lengthMode === len.id}
-                        onClick={() => setLengthMode(len.id)}
-                        className={`min-h-[44px] px-2 rounded-lg text-xs font-bold transition-colors duration-150 ${
-                          lengthMode === len.id
-                            ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                            : 'studio-btn-secondary'
-                        }`}
-                      >
-                        {len.label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
               </div>
             </section>
 
-            {/* 3. Upload File CV & Jobdesk Opsional */}
-            <section className="studio-card rounded-xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold">3. Upload CV & detail jobdesk (opsional)</h2>
-                <span className="text-xs font-semibold studio-muted">PDF, DOCX, TXT, MD</span>
-              </div>
+            {/* Jobdesk & Pengaturan */}
+            <section className="studio-surface p-5 sm:p-6 space-y-5">
+              <h2 className="font-display text-base font-bold">Posisi &amp; pengaturan</h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label
-                    htmlFor="cv-file-input"
-                    className="block text-xs font-semibold studio-muted"
-                  >
-                    File CV (maks. 5 MB)
-                  </label>
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    {ROLE_PRESETS.map((preset) => {
+                      const selected = activePreset === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => handleSelectPreset(preset)}
+                          className={`min-h-[44px] px-3.5 py-2 font-display text-xs font-bold ${
+                            selected ? 'studio-btn-active' : 'studio-btn-secondary'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      );
+                    })}
 
-                  <input
-                    ref={cvInputRef}
-                    id="cv-file-input"
-                    type="file"
-                    accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-                    onChange={(e) => void handleCvFileChange(e.target.files?.[0])}
-                    className="sr-only"
-                  />
-
-                  {cvFileInfo ? (
-                    <div className="studio-panel rounded-lg p-3.5 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <FileText className="w-5 h-5 studio-accent-text shrink-0" aria-hidden="true" />
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold truncate">{cvFileInfo.fileName}</p>
-                          <p className="text-xs font-mono studio-muted tabular-nums">
-                            {cvFileInfo.charCount} karakter siap
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRemoveCv}
-                        aria-label="Hapus file CV"
-                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg studio-alert-error shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  ) : (
                     <button
                       type="button"
-                      disabled={cvParsing}
-                      onClick={() => cvInputRef.current?.click()}
-                      className="w-full min-h-[108px] rounded-lg border-dashed studio-btn-secondary p-4 flex flex-col items-center justify-center gap-1.5 text-center transition-colors duration-150"
+                      aria-pressed={isCustomRole || (roleTitle.trim().length > 0 && !activePreset)}
+                      onClick={handleSelectCustomRole}
+                      className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 font-display text-xs font-bold ${
+                        isCustomRole || (roleTitle.trim().length > 0 && !activePreset)
+                          ? 'studio-btn-active'
+                          : 'studio-btn-secondary'
+                      }`}
                     >
-                      {cvParsing ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin studio-accent-text" aria-hidden="true" />
-                          <span className="text-xs font-semibold">Mengekstrak teks CV...</span>
-                        </>
-                      ) : (
-                        <>
-                          <FileUp className="w-5 h-5 studio-accent-text" aria-hidden="true" />
-                          <span className="text-xs font-bold">Pilih file CV</span>
-                          <span className="text-xs studio-muted">PDF, DOCX, atau TXT</span>
-                        </>
-                      )}
+                      <PixelPenIcon className="w-3.5 h-3.5" />
+                      Custom jobdesk
                     </button>
-                  )}
+                  </div>
 
-                  {cvError && (
-                    <p
-                      role="alert"
-                      className="text-xs studio-alert-error rounded-lg p-2.5"
+                  <div>
+                    <label
+                      htmlFor="role-title"
+                      className="block font-display text-xs font-bold studio-muted mb-1.5"
                     >
-                      {cvError}
-                    </p>
-                  )}
+                      Nama posisi / jobdesk
+                    </label>
+                    <input
+                      ref={roleInputRef}
+                      id="role-title"
+                      type="text"
+                      value={roleTitle}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setRoleTitle(val);
+                        setIsCustomRole(!ROLE_PRESETS.includes(val));
+                      }}
+                      maxLength={90}
+                      placeholder="QA Engineer, HR Generalist"
+                      className="w-full min-h-[48px] px-4 py-2.5 studio-elevated text-sm font-medium"
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label
-                    htmlFor="jd-text"
-                    className="block text-xs font-semibold studio-muted"
-                  >
-                    {interviewType === 'startup_pitching'
-                      ? `Ringkasan ide (${jdText.length}/10.000)`
-                      : `Detail jobdesk / JD (${jdText.length}/10.000)`}
-                  </label>
-                  <textarea
-                    id="jd-text"
-                    rows={4}
-                    maxLength={10000}
-                    value={jdText}
-                    onChange={(e) => setJdText(e.target.value)}
-                    placeholder={
-                      interviewType === 'startup_pitching'
-                        ? 'Masalah, solusi, dan target pengguna...'
-                        : 'Tulis tanggung jawab atau requirement khusus...'
-                    }
-                    className="w-full px-3 py-2.5 rounded-lg studio-elevated text-sm"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                  <div>
+                    <label
+                      htmlFor="exp-level"
+                      className="block font-display text-xs font-bold studio-muted mb-1.5"
+                    >
+                      Level
+                    </label>
+                    <select
+                      id="exp-level"
+                      value={expLevel}
+                      onChange={(e) => setExpLevel(e.target.value)}
+                      className="w-full min-h-[48px] px-3.5 py-2 studio-elevated text-sm font-semibold"
+                    >
+                      {EXPERIENCE_LEVELS.map((lvl) => (
+                        <option key={lvl.id} value={lvl.id}>
+                          {lvl.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <fieldset>
+                    <legend className="block font-display text-xs font-bold studio-muted mb-1.5">
+                      Bahasa
+                    </legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { id: 'id' as const, label: 'Indonesia' },
+                        { id: 'en' as const, label: 'English' },
+                      ].map((lang) => (
+                        <button
+                          key={lang.id}
+                          type="button"
+                          aria-pressed={language === lang.id}
+                          onClick={() => setLanguage(lang.id)}
+                          className={`min-h-[48px] px-2 font-display text-xs font-bold ${
+                            language === lang.id ? 'studio-btn-active' : 'studio-btn-secondary'
+                          }`}
+                        >
+                          {lang.label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend className="block font-display text-xs font-bold studio-muted mb-1.5">
+                      Durasi
+                    </legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { id: 'short' as const, count: 4 },
+                        { id: 'standard' as const, count: 6 },
+                      ].map((len) => (
+                        <button
+                          key={len.id}
+                          type="button"
+                          aria-pressed={lengthMode === len.id}
+                          onClick={() => setLengthMode(len.id)}
+                          className={`min-h-[48px] px-2 font-display text-xs font-bold ${
+                            lengthMode === len.id ? 'studio-btn-active' : 'studio-btn-secondary'
+                          }`}
+                        >
+                          <span className="font-mono">{len.count}</span> soal
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
                 </div>
-              </div>
+            </section>
+
+            {/* Upload File CV & Jobdesk Opsional */}
+            <section className="studio-surface p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-display text-base font-bold">CV &amp; detail jobdesk (opsional)</h2>
+                  <span className="px-2.5 py-1 studio-panel text-xs font-bold studio-muted">
+                    PDF / DOCX / TXT / MD
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="cv-file-input"
+                      className="block font-display text-xs font-bold studio-muted"
+                    >
+                      File CV (maks. 5 MB)
+                    </label>
+
+                    <input
+                      ref={cvInputRef}
+                      id="cv-file-input"
+                      type="file"
+                      accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                      onChange={(e) => void handleCvFileChange(e.target.files?.[0])}
+                      className="sr-only"
+                    />
+
+                    {cvFileInfo ? (
+                      <div className="studio-panel p-3.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <PixelFileIcon className="w-5 h-5 studio-accent-text" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold truncate">{cvFileInfo.fileName}</p>
+                            <p className="text-xs studio-muted">
+                              <span className="font-mono tabular-nums">{cvFileInfo.charCount}</span> karakter
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleRemoveCv}
+                          aria-label="Hapus file CV"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center studio-btn-coral shrink-0"
+                        >
+                          <PixelTrashIcon className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={cvParsing}
+                        onClick={() => cvInputRef.current?.click()}
+                        className="w-full min-h-[116px] border-dashed studio-btn-secondary p-4 flex flex-col items-center justify-center gap-2 text-center"
+                      >
+                        {cvParsing ? (
+                          <>
+                            <PixelLoaderIcon className="w-5 h-5 studio-accent-text" />
+                            <span className="font-display text-xs font-bold">Mengekstrak teks CV...</span>
+                          </>
+                        ) : (
+                          <>
+                            <PixelUploadIcon className="w-5 h-5 studio-accent-text" />
+                            <span className="font-display text-xs font-bold">Pilih file CV</span>
+                            <span className="text-xs studio-muted">PDF, DOCX, TXT, MD</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+
+                    {cvError && (
+                      <p
+                        role="alert"
+                        className="text-xs font-semibold studio-alert-error p-3"
+                      >
+                        {cvError}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="jd-text"
+                      className="block font-display text-xs font-bold studio-muted"
+                    >
+                      {interviewType === 'startup_pitching'
+                        ? `Ringkasan ide (${jdText.length}/10.000)`
+                        : `Detail jobdesk / JD (${jdText.length}/10.000)`}
+                    </label>
+                    <textarea
+                      id="jd-text"
+                      rows={4}
+                      maxLength={10000}
+                      value={jdText}
+                      onChange={(e) => setJdText(e.target.value)}
+                      placeholder={
+                        interviewType === 'startup_pitching'
+                          ? 'Masalah, solusi, dan target pengguna'
+                          : 'Tanggung jawab atau requirement khusus'
+                      }
+                      className="w-full px-3.5 py-2.5 studio-elevated text-sm"
+                    />
+                  </div>
+                </div>
             </section>
           </div>
 
           {/* Sticky Hardware Check & Launch */}
           <div className="lg:col-span-4 min-w-0">
-            <section className="studio-card rounded-xl p-5 space-y-4 lg:sticky lg:top-20">
-              <div className="flex items-center justify-between border-b border-[var(--border-divider)] pb-2.5">
-                <h2 className="text-sm font-bold">Cek perangkat</h2>
-                <span className="text-xs font-semibold studio-muted">
-                  {selectedTypeObj?.title}
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center studio-panel rounded-lg py-2.5">
-                <MascotAnimal
-                  expression={
-                    isSpeaking
-                      ? 'greeting'
-                      : micStatus === 'testing'
-                        ? 'listening'
-                        : 'neutral'
-                  }
-                  mouthShape={mouthShape}
-                  isSpeaking={isSpeaking}
-                  className="w-32 h-36"
-                />
-              </div>
-
-              <fieldset>
-                <legend className="block text-xs font-semibold studio-muted mb-1.5">
-                  Mode jawab awal
-                </legend>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    aria-pressed={inputMode === 'voice'}
-                    disabled={!consent.audioRecording}
-                    onClick={() => setInputMode('voice')}
-                    className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors duration-150 disabled:opacity-50 ${
-                      inputMode === 'voice'
-                        ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                        : 'studio-btn-secondary'
-                    }`}
-                  >
-                    <Mic className="w-4 h-4" aria-hidden="true" />
-                    Mikrofon
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={inputMode === 'text'}
-                    onClick={() => setInputMode('text')}
-                    className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors duration-150 ${
-                      inputMode === 'text'
-                        ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border border-[var(--text-primary)]'
-                        : 'studio-btn-secondary'
-                    }`}
-                  >
-                    <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                    Teks
-                  </button>
-                </div>
-              </fieldset>
-
-              <div className="space-y-2.5 pt-2 border-t border-[var(--border-divider)]">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleStartMicTest}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg studio-btn-secondary text-xs font-semibold"
-                  >
-                    {micStatus === 'testing' ? (
-                      <>
-                        <MicOff className="w-4 h-4" aria-hidden="true" />
-                        Stop mic
-                      </>
-                    ) : (
-                      <>
-                        <Mic className="w-4 h-4 studio-accent-text" aria-hidden="true" />
-                        Tes mic
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleTestSpeaker}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg studio-btn-secondary text-xs font-semibold"
-                  >
-                    <Volume2 className="w-4 h-4" aria-hidden="true" />
-                    Tes suara
-                  </button>
+            <section className="studio-card overflow-hidden lg:sticky lg:top-24">
+              <div className="brick-stud-bar" aria-hidden="true" />
+              <div className="p-5 space-y-4">
+                <div className="flex items-center justify-between border-b-2 border-[var(--border-divider)] pb-3">
+                  <h2 className="font-display text-base font-bold">Cek perangkat</h2>
+                  <span className="px-2.5 py-1 studio-badge-coral font-display text-xs font-bold">
+                    {selectedTypeObj?.title}
+                  </span>
                 </div>
 
-                {micStatus === 'testing' && (
-                  <div className="h-2 w-full rounded-md studio-track overflow-hidden">
-                    <div
-                      className="h-full studio-track-fill transition-[width] duration-75"
-                      style={{ width: `${micLevel}%` }}
+                <div className="flex flex-col items-center studio-stage py-3 px-3 gap-2">
+                  <MascotAnimal
+                    expression={
+                      isSpeaking
+                        ? 'greeting'
+                        : micStatus === 'testing'
+                          ? 'listening'
+                          : 'neutral'
+                    }
+                    mouthShape={mouthShape}
+                    isSpeaking={isSpeaking}
+                    className="w-32 h-36"
+                  />
+
+                  {(isSpeaking || micStatus === 'testing') && (
+                    <AudioWaveVisualizer
+                      mode={isSpeaking ? 'ai' : 'user'}
+                      level={micLevel}
+                      className="w-full max-w-[200px]"
                     />
+                  )}
+                </div>
+
+                <fieldset>
+                  <legend className="block font-display text-xs font-bold studio-muted mb-1.5">
+                    Mode jawab awal
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      aria-pressed={inputMode === 'voice'}
+                      disabled={!consent.audioRecording}
+                      onClick={() => setInputMode('voice')}
+                      className={`min-h-[44px] flex items-center justify-center gap-1.5 font-display text-xs font-bold disabled:opacity-50 ${
+                        inputMode === 'voice' ? 'studio-btn-active' : 'studio-btn-secondary'
+                      }`}
+                    >
+                      <PixelMicIcon className="w-4 h-4" />
+                      Mikrofon
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={inputMode === 'text'}
+                      onClick={() => setInputMode('text')}
+                      className={`min-h-[44px] flex items-center justify-center gap-1.5 font-display text-xs font-bold ${
+                        inputMode === 'text' ? 'studio-btn-active' : 'studio-btn-secondary'
+                      }`}
+                    >
+                      <PixelMessageIcon className="w-4 h-4" />
+                      Teks
+                    </button>
                   </div>
-                )}
+                </fieldset>
 
-                {micStatus === 'ok' && (
-                  <p className="inline-flex items-center gap-1.5 text-xs studio-accent-text font-semibold">
-                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Mikrofon siap digunakan.
-                  </p>
-                )}
+                <div className="space-y-3 pt-2 border-t-2 border-[var(--border-divider)]">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleStartMicTest}
+                      className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 font-display text-xs font-bold ${
+                        micStatus === 'testing' ? 'studio-btn-coral' : 'studio-btn-secondary'
+                      }`}
+                    >
+                      {micStatus === 'testing' ? (
+                        <>
+                          <PixelMicOffIcon className="w-4 h-4" />
+                          Stop mic
+                        </>
+                      ) : (
+                        <>
+                          <PixelMicIcon className="w-4 h-4 studio-accent-text" />
+                          Tes mic
+                        </>
+                      )}
+                    </button>
 
-                {micError && (
+                    <button
+                      type="button"
+                      onClick={handleTestSpeaker}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 studio-btn-secondary font-display text-xs font-bold"
+                    >
+                      <PixelVolumeIcon className="w-4 h-4" />
+                      Tes suara
+                    </button>
+                  </div>
+
+                  {micStatus === 'ok' && (
+                    <p className="inline-flex items-center gap-1.5 text-xs studio-accent-text font-bold">
+                      <PixelCheckIcon className="w-4 h-4" /> Mikrofon siap digunakan.
+                    </p>
+                  )}
+
+                  {micError && (
+                    <p
+                      role="alert"
+                      className="text-xs font-semibold studio-alert-error p-2.5"
+                    >
+                      {micError}
+                    </p>
+                  )}
+                </div>
+
+                {error && (
                   <p
                     role="alert"
-                    className="text-xs studio-alert-error rounded-lg p-2.5"
+                    className="text-xs font-semibold studio-alert-error p-3"
                   >
-                    {micError}
+                    {error}
                   </p>
                 )}
-              </div>
 
-              {error && (
-                <p
-                  role="alert"
-                  className="text-xs font-medium studio-alert-error rounded-lg p-3"
+                <button
+                  type="submit"
+                  disabled={submitting || cvParsing}
+                  className="w-full min-h-[48px] py-3 studio-btn-volt disabled:opacity-60 font-display font-bold text-sm"
                 >
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting || cvParsing}
-                className="w-full min-h-[44px] py-3 rounded-lg studio-btn-volt disabled:opacity-60 font-bold text-sm transition-colors duration-150"
-              >
-                {submitting ? 'Menyiapkan sesi...' : 'Mulai Wawancara'}
-              </button>
+                  {submitting ? 'Menyiapkan sesi...' : 'Mulai Wawancara'}
+                </button>
+              </div>
             </section>
           </div>
         </form>
